@@ -1,6 +1,6 @@
 'use strict';
 // Leonida Tracker — versão standalone (GitHub Pages).
-// Locais, mapa e ícones: Open GTA 6 Map (fbritoferreira e colaboradores), CC BY 4.0.
+// Locais e ícones: Open GTA 6 Map (fbritoferreira e colaboradores), CC BY 4.0.
 
 var KEY = 'leonida-tracker-v3';
 var CROP = { x: 185, y: 195, w: 440, h: 600 };
@@ -35,7 +35,7 @@ var TILESET = {};
 Object.keys(TILES).forEach(function (f) { TILES[f].split(',').forEach(function (k) { TILESET[f + '_' + k] = 1; }); });
 
 // ---------- state ----------
-var S = { done: {}, custom: [], shown: {}, openTop: null, openCard: null, sel: null, focus: null, q: '', hideDone: false, addMode: false, pending: null, sheet: false, map: 'exact' };
+var S = { done: {}, custom: [], shown: {}, openTop: null, openCard: null, sel: null, focus: null, q: '', hideDone: false, addMode: false, pending: null, sheet: false, map: 'fan' };
 var V = { z: 1, tx: 0, ty: 0 };
 var rows = [], items = [], byId = {}, sets = [], setById = {};
 
@@ -181,7 +181,7 @@ function renderList() {
       h += '</section>';
     });
   }
-  h += '<p class="credit">Locais, mapa e ícones: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira e colaboradores), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; desenhos dos ícones da <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> (ISC). Adaptado: mapa recortado, categorias traduzidas, descrições encurtadas. Dados da comunidade, podem ter erros. Projeto de fã, sem ligação com a Rockstar Games.</p>';
+  h += '<p class="credit">Locais e ícones: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira e colaboradores), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; desenhos dos ícones da <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> (ISC). Mapa ilustrado de autoria desconhecida. Adaptado: posições ajustadas pro mapa ilustrado (aproximadas), categorias traduzidas, descrições encurtadas. Dados da comunidade, podem ter erros. Projeto de fã, sem ligação com a Rockstar Games.</p>';
   var list = $('list'), top = list.scrollTop; list.innerHTML = h; list.scrollTop = top;
 }
 function renderRail() {
@@ -209,7 +209,6 @@ function renderMarkers() {
   });
   $('markers').innerHTML = h;
   $('pins').textContent = count + ' no mapa';
-  $('mapFan').classList.toggle('on', S.map === 'fan'); $('mapExact').classList.toggle('on', S.map === 'exact');
 }
 function renderCard() {
   var card = $('card'), p = S.pending;
@@ -227,7 +226,6 @@ function renderCard() {
   card.innerHTML = '<div style="display:flex;align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><span class="tag" style="background:' + s.color + '">' + esc(s.label) + '</span><h3>' + esc(i.n) + '</h3><div class="area">' + esc(i.a) + '</div></div>' +
     '<button class="x" data-c="close" aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA4B2" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
     (i.d ? '<p>' + esc(i.d) + '</p>' : '') +
-    (S.map === 'fan' && !i.custom ? '<button class="del" style="color:#FFD166;text-decoration:underline;align-self:flex-start;padding:0" data-c="exact">Posição aproximada · ver no mapa preciso</button>' : '') +
     '<div class="acts"><button class="main' + (on ? ' on' : '') + '" data-c="toggle">' + (on ? 'Coletado ✓' : 'Marcar coletado') + '</button><button class="sec" data-c="next">Próximo perto →</button></div>' +
     (i.custom ? '<button class="del" data-c="remove">Remover local pessoal</button>' : '');
 }
@@ -283,8 +281,6 @@ $('hideDone').addEventListener('click', function () { S.hideDone = !S.hideDone; 
 $('clearMap').addEventListener('click', function () { S.shown = {}; S.sel = null; S.openTop = null; S.openCard = null; render(); });
 $('addBtn').addEventListener('click', function () { S.addMode = !S.addMode; S.pending = null; S.sel = null; S.sheet = false; render(); });
 $('resetBtn').addEventListener('click', function () { V = { z: 1, tx: 0, ty: 0 }; S.sel = null; applyView(); render(); });
-$('mapFan').addEventListener('click', function () { setMap('fan'); });
-$('mapExact').addEventListener('click', function () { setMap('exact'); });
 $('zin').addEventListener('click', function () { zoomAt(1.5); });
 $('zout').addEventListener('click', function () { zoomAt(1 / 1.5); });
 $('markers').addEventListener('click', function (e) {
