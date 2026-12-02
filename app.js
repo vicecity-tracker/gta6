@@ -8,13 +8,14 @@ var MAPS = { exact: { ar: 3520 / 4800, bg: '#03588C', img: 'data/map.webp', maxZ
 function M() { return MAPS[S.map]; }
 
 var GROUPS = [
+  { id: 'cap', label: 'Antes de cada capítulo', color: '#FF9F45', icon: 'M5 21V4M5 4h11l-2 4 2 4H5' },
   { id: 'colec', label: 'Colecionáveis', color: '#FFD166', icon: 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6' },
   { id: 'ativ', label: 'Atividades', color: '#3DD6C6', icon: 'M13 2L4 14h7l-1 8 9-12h-7z' },
   { id: 'crime', label: 'Crimes', color: '#FF6B6B', icon: 'M12 3a8 8 0 0 0-8 8v3l2 2v4h12v-4l2-2v-3a8 8 0 0 0-8-8zM9 12h.01M15 12h.01M10 20v-2M14 20v-2' },
   { id: 'meus', label: 'Meus locais', color: '#FF5C93', icon: 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' }
 ];
 var KINDS = [
-  ['card','colec','Cartas colecionáveis','#ffd166'],['package','colec','Pacotes escondidos','#ffb703'],['flamingo','colec','Flamingos de cocaína','#ff6fae'],
+  ['card','colec','Cartas colecionáveis','#ffd166'],['wyman','colec','Carros do Wyman (Ultimate Edition)','#9ad1ff'],['package','colec','Pacotes escondidos','#ffb703'],['flamingo','colec','Flamingos de cocaína','#ff6fae'],
   ['meteorite','colec','Meteoritos','#d65cd0'],['waink','colec','Scans WAiNK','#7ae582'],['magazine','colec','Revistas, livros e HQs','#c77dff'],
   ['treasure','colec','Tesouros','#e0a100'],['underwater','colec','Descobertas submarinas','#2a9df4'],['streetart','colec','Arte de rua Ahol','#06d6a0'],
   ['vehicle','colec','Veículos especiais','#f72585'],['kenton','colec','Conjuntos Kenton','#f4a261'],['playlist','colec','Playlists únicas','#e76f51'],
@@ -27,9 +28,10 @@ var KINDS = [
   ['safe','crime','Cofres','#c9a227'],['bank','crime','Bancos e cofres-fortes','#e9c46a'],['store','crime','Lojas pra assaltar','#8ecae6'],
   ['smash','crime','Smash ’n’ Grab','#f77f00'],['gang','crime','Operações de gangue','#e04848'],['towatm','crime','Caixas eletrônicos rebocáveis','#2ec4b6'],
   ['fence','crime','Receptadores e Pay n Spray','#9a8c98'],['weapon','crime','Armas no mapa','#8d99ae'],['payday','crime','Empréstimos','#bc6c25'],
+  ['perdivel','cap','Itens perdíveis','#ff9f45'],
   ['mine','meus','Meus locais','#ff5c93']
 ];
-var PIN = { card: 'collectible-card', package: 'hidden-package', meteorite: 'meteorite', waink: 'waink-curiosity', magazine: 'magazine', treasure: 'treasure', streetart: 'ahol-street-art', vehicle: 'standout-vehicle', playlist: 'playlist', bottle: 'message-bottle', bookswap: 'book-swap', mural: 'mural', stunt: 'stunt-jump', race: 'race', hoop: 'basketball', bridge: 'under-the-bridge', knife: 'knife-flight', basejump: 'base-jump', drone: 'drone-race', fishing: 'fishing', hunting: 'hunting', range: 'shooting-range', arcade: 'arcade', event: 'random-event', safe: 'safe', bank: 'bank', store: 'convenience-store', smash: 'smash-n-grab', gang: 'gang-operation', towatm: 'towable-atm', fence: 'fence', weapon: 'weapon-spawn', payday: 'payday-loan' };
+var PIN = { wyman: 'vehicle-request', card: 'collectible-card', package: 'hidden-package', meteorite: 'meteorite', waink: 'waink-curiosity', magazine: 'magazine', treasure: 'treasure', streetart: 'ahol-street-art', vehicle: 'standout-vehicle', playlist: 'playlist', bottle: 'message-bottle', bookswap: 'book-swap', mural: 'mural', stunt: 'stunt-jump', race: 'race', hoop: 'basketball', bridge: 'under-the-bridge', knife: 'knife-flight', basejump: 'base-jump', drone: 'drone-race', fishing: 'fishing', hunting: 'hunting', range: 'shooting-range', arcade: 'arcade', event: 'random-event', safe: 'safe', bank: 'bank', store: 'convenience-store', smash: 'smash-n-grab', gang: 'gang-operation', towatm: 'towable-atm', fence: 'fence', weapon: 'weapon-spawn', payday: 'payday-loan' };
 var TILES = {"2":"3_10,3_11,3_5,3_6,3_7,3_8,4_10,4_11,4_4,4_5,4_6,4_7,4_8,4_9,5_10,5_11,5_3,5_4,5_5,5_6,5_7,5_8,5_9,6_10,6_11,6_3,6_4,6_5,6_6,6_7,6_8,6_9,7_10,7_11,7_3,7_4,7_5,7_6,7_7,7_8,7_9,8_4,8_5,8_6,8_7,8_8,8_9,9_6,9_7,9_8","3":"10_10,10_11,10_12,10_13,10_14,10_15,10_16,10_17,10_18,10_19,10_20,10_21,10_22,10_23,10_6,10_7,10_8,10_9,11_10,11_11,11_12,11_13,11_14,11_15,11_16,11_17,11_18,11_19,11_20,11_21,11_22,11_23,11_6,11_7,11_8,11_9,12_10,12_11,12_12,12_13,12_14,12_15,12_16,12_17,12_18,12_19,12_20,12_21,12_22,12_23,12_6,12_7,12_8,12_9,13_10,13_11,13_12,13_13,13_14,13_15,13_16,13_17,13_18,13_19,13_20,13_21,13_22,13_23,13_6,13_7,13_8,13_9,14_10,14_11,14_12,14_13,14_14,14_15,14_16,14_17,14_18,14_19,14_20,14_21,14_22,14_6,14_7,14_8,14_9,15_10,15_11,15_12,15_13,15_14,15_15,15_16,15_17,15_18,15_19,15_20,15_7,15_8,15_9,16_10,16_11,16_12,16_13,16_14,16_15,16_16,16_17,16_18,16_9,17_12,17_13,17_14,17_15,17_16,17_17,17_18,18_13,18_14,18_15,18_16,18_17,6_11,6_12,6_13,6_14,7_10,7_11,7_12,7_13,7_14,7_15,7_16,7_21,7_22,8_10,8_11,8_12,8_13,8_14,8_15,8_16,8_19,8_20,8_21,8_22,8_23,9_10,9_11,9_12,9_13,9_14,9_15,9_16,9_17,9_18,9_19,9_20,9_21,9_22,9_23,9_8,9_9"};
 var TILESET = {};
 Object.keys(TILES).forEach(function (f) { TILES[f].split(',').forEach(function (k) { TILESET[f + '_' + k] = 1; }); });
@@ -37,7 +39,7 @@ Object.keys(TILES).forEach(function (f) { TILES[f].split(',').forEach(function (
 // ---------- state ----------
 var S = { done: {}, custom: [], shown: {}, openTop: null, openCard: null, sel: null, focus: null, q: '', hideDone: false, addMode: false, pending: null, sheet: false, map: 'fan' };
 var V = { z: 1, tx: 0, ty: 0 };
-var rows = [], items = [], byId = {}, sets = [], setById = {};
+var CHAPTERS = [], rows = [], items = [], byId = {}, sets = [], setById = {};
 
 var $ = function (id) { return document.getElementById(id); };
 var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -60,6 +62,9 @@ function build() {
   items = rows.map(function (r) {
     return { id: r[0], kind: r[1], ex: r[2], ey: r[3], fx: r[8], fy: r[9], n: r[4], a: r[6] || 'Leonida', d: r[7] || '', s: r[1] === 'card' ? 'card:' + (r[5] || 'Collectible card') : r[1] };
   }).filter(function (i) { return setById[i.s]; });
+  CHAPTERS.forEach(function (c) { c.items.forEach(function (m) {
+    if (m.fx != null) items.push({ id: m.id, kind: 'perdivel', ex: m.ex, ey: m.ey, fx: m.fx, fy: m.fy, n: m.t, a: c.title.split(' · ')[0] + (m.a ? ' · ' + m.a : ''), d: c.why, s: 'perdivel' });
+  }); });
   S.custom.filter(function (c) { return (c.m || 'exact') === S.map; }).forEach(function (c) {
     items.push({ id: c.id, kind: 'mine', ex: c.x, ey: c.y, fx: c.x, fy: c.y, n: c.n, a: 'Local pessoal', d: c.d || '', s: 'mine', custom: true });
   });
@@ -150,6 +155,7 @@ function renderList() {
   } else {
     GROUPS.forEach(function (g) {
       if (S.focus && S.focus !== g.id) return;
+      if (g.id === 'cap') { h += renderCaps(g); return; }
       var gs = sets.filter(function (s) { return s.g === g.id; }), n = 0, d = 0, any = false;
       gs.forEach(function (s) { var x = st[s.id]; if (x) { n += x.n; d += x.d; } if (S.shown[s.id]) any = true; });
       h += '<section><div class="grp-h"><h2 style="color:' + g.color + '">' + g.label + '</h2><span class="cnt">' + d + '/' + n + '</span>' +
@@ -183,6 +189,27 @@ function renderList() {
   }
   h += '<p class="credit">Locais e ícones: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira e colaboradores), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; desenhos dos ícones da <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> (ISC). Mapa ilustrado de autoria desconhecida. Adaptado: posições ajustadas pro mapa ilustrado (aproximadas), categorias traduzidas, descrições encurtadas. Dados da comunidade, podem ter erros. Projeto de fã, sem ligação com a Rockstar Games.</p>';
   var list = $('list'), top = list.scrollTop; list.innerHTML = h; list.scrollTop = top;
+}
+function renderCaps(g) {
+  var all = 0, dn = 0;
+  CHAPTERS.forEach(function (c) { c.items.forEach(function (m) { all++; if (S.done[m.id]) dn++; }); });
+  var h = '<section><div class="grp-h"><h2 style="color:' + g.color + '">' + g.label + '</h2><span class="cnt">' + dn + '/' + all + '</span></div>' +
+    '<p class="muted" style="margin:0 16px 8px;font-size:12px;line-height:1.5">O que dá pra perder se avançar a história. Faça antes da missão indicada.</p>';
+  CHAPTERS.forEach(function (c) {
+    var id = 'cap' + c.ch, op = S.openTop === id, d = c.items.filter(function (m) { return S.done[m.id]; }).length;
+    h += '<div class="row' + (op ? ' open' : '') + '"><span class="sw-btn"><span class="sw" style="background:' + g.color + '"></span></span>' +
+      '<button class="lbl" data-act="open" data-id="' + id + '" aria-expanded="' + op + '"><span class="t">' + esc(c.title) + '</span><span class="cnt">' + d + '/' + c.items.length + '</span>' + SVG_CHEV + '</button></div>';
+    if (!op) return;
+    h += '<div class="items" style="border-left:3px solid ' + g.color + '"><p class="muted" style="margin:6px 14px 6px 28px;font-size:12px">' + esc(c.why) + '</p>';
+    c.items.forEach(function (m) {
+      var on = !!S.done[m.id], tag = m.src === 'guias' ? ' · segundo guias da comunidade' : '';
+      var inner = '<span class="n' + (on ? ' done' : '') + '" style="white-space:normal">' + esc(m.t) + '</span><span class="a">' + (m.fx != null ? 'Ver no mapa' : 'Sem local no mapa') + tag + '</span>';
+      h += '<div class="it"><input type="checkbox" data-act="chk" data-id="' + m.id + '"' + (on ? ' checked' : '') + ' aria-label="Feito: ' + esc(m.t) + '">' +
+        (m.fx != null ? '<button data-act="fly" data-id="' + m.id + '" style="padding:6px 0">' + inner + '</button>' : '<div style="flex:1;min-width:0;padding:6px 0">' + inner + '</div>') + '</div>';
+    });
+    h += '</div>';
+  });
+  return h + '</section>';
 }
 function renderRail() {
   var h = '<button data-f="" class="' + (!S.focus ? 'on' : '') + '" style="' + (!S.focus ? 'background:#E8ECF2' : '') + '" aria-label="Todos" title="Todos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button>';
@@ -230,7 +257,7 @@ function renderCard() {
     (i.custom ? '<button class="del" data-c="remove">Remover local pessoal</button>' : '');
 }
 function renderHead() {
-  var t = items.length, d = 0; items.forEach(function (i) { if (S.done[i.id]) d++; });
+  var tr = items.filter(function (i) { return i.kind !== 'perdivel'; }), t = tr.length, d = 0; tr.forEach(function (i) { if (S.done[i.id]) d++; });
   var pct = t ? Math.round(d / t * 100) : 0;
   $('totalBar').style.width = pct + '%'; $('totalTxt').textContent = d + '/' + t + ' · ' + pct + '%';
   $('hideDone').classList.toggle('on', S.hideDone);
@@ -261,7 +288,7 @@ $('list').addEventListener('click', function (e) {
   if (act === 'fly') { var it = byId[id]; if (it) fly(it); return; }
   if (act === 'open') {
     if (S.openTop === id) S.openTop = null;
-    else { S.openTop = id; S.openCard = null; only(id === 'cards' ? cards : [id]); }
+    else { S.openTop = id; S.openCard = null; only(id === 'cards' ? cards : (/^cap\d/.test(id) ? ['perdivel'] : [id])); }
   } else if (act === 'openc') {
     if (S.openCard === id) S.openCard = null; else { S.openCard = id; only([id]); }
   } else if (act === 'eye') { S.shown[id] = !S.shown[id]; }
@@ -343,8 +370,8 @@ window.addEventListener('resize', scheduleTiles);
 
 // ---------- boot ----------
 load();
-fetch('data/locations.json').then(function (r) { return r.json(); }).then(function (data) {
-  rows = data; build();
+Promise.all([fetch('data/locations.json').then(function (r) { return r.json(); }), fetch('data/missables.json').then(function (r) { return r.json(); }).catch(function () { return []; })]).then(function (res) {
+  rows = res[0]; CHAPTERS = res[1]; build();
   S.shown.mine = true;
   applyView(); render();
 }).catch(function () { $('list').innerHTML = '<p class="pad muted">Não consegui carregar os locais. Recarregue a página.</p>'; });
