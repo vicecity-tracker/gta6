@@ -1,5 +1,5 @@
 // Cache simples pra funcionar offline depois da primeira visita.
-var CACHE = 'leonida-v4';
+var CACHE = 'leonida-v5';
 var CORE = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'data/locations.json', 'data/missables.json', 'data/map-ilustrado.webp', 'icons/icon-192.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {

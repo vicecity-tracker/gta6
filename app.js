@@ -25,7 +25,7 @@ var KINDS = [
   ['drone','ativ','Contra-relógio de drone','#90e0ef'],['fishing','ativ','Pesca','#00b4d8'],['hunting','ativ','Caça','#6a994e'],
   ['range','ativ','Estandes de tiro','#adb5bd'],['arcade','ativ','Fliperama, sinuca e minigolfe','#b8c0ff'],['meditation','ativ','Meditação','#4cc9f0'],
   ['bret','ativ','Alvos do Bret','#a3b18a'],['event','ativ','Eventos aleatórios','#ff006e'],
-  ['safe','crime','Cofres','#c9a227'],['bank','crime','Bancos e cofres-fortes','#e9c46a'],['store','crime','Lojas pra assaltar','#8ecae6'],
+  ['codes','crime','Senhas conhecidas (cofres e portas)','#ffe08a'],['safe','crime','Cofres','#c9a227'],['bank','crime','Bancos e cofres-fortes','#e9c46a'],['store','crime','Lojas pra assaltar','#8ecae6'],
   ['smash','crime','Smash ’n’ Grab','#f77f00'],['gang','crime','Operações de gangue','#e04848'],['towatm','crime','Caixas eletrônicos rebocáveis','#2ec4b6'],
   ['fence','crime','Receptadores e Pay n Spray','#9a8c98'],['weapon','crime','Armas no mapa','#8d99ae'],['payday','crime','Empréstimos','#bc6c25'],
   ['perdivel','cap','Itens perdíveis','#ff9f45'],
@@ -60,7 +60,7 @@ function build() {
     } else { var s2 = { id: k[0], kind: k[0], g: k[1], label: k[2], color: k[3] }; sets.push(s2); setById[s2.id] = s2; }
   });
   items = rows.map(function (r) {
-    return { id: r[0], kind: r[1], ex: r[2], ey: r[3], fx: r[8], fy: r[9], n: r[4], a: r[6] || 'Leonida', d: r[7] || '', s: r[1] === 'card' ? 'card:' + (r[5] || 'Collectible card') : r[1] };
+    return { id: r[0], kind: r[1], ex: r[2], ey: r[3], fx: r[8], fy: r[9], n: r[4], a: r[6] || 'Leonida', d: r[7] || '', code: r[10] || '', s: r[1] === 'card' ? 'card:' + (r[5] || 'Collectible card') : r[1] };
   }).filter(function (i) { return setById[i.s]; });
   CHAPTERS.forEach(function (c) { c.items.forEach(function (m) {
     if (m.fx != null) items.push({ id: m.id, kind: 'perdivel', ex: m.ex, ey: m.ey, fx: m.fx, fy: m.fy, n: m.t, a: c.title.split(' · ')[0] + (m.a ? ' · ' + m.a : ''), d: c.why, s: 'perdivel' });
@@ -98,7 +98,7 @@ function zoomAt(f, cx, cy) {
 function fly(i, keepSheet) {
   var H = vh(), lw = H * M().ar, z = Math.min(M().maxZ, Math.max(M().flyZ, V.z)), p = P(i);
   V.z = z; V.tx = -((p.x - 50) / 100) * lw * z; V.ty = -((p.y - 50) / 100) * H * z;
-  if (!S.shown[i.s]) S.shown[i.s] = true;
+  if (!S.shown[i.s] && !(S.shown.codes && i.code)) S.shown[i.s] = true;
   S.sel = i.id; S.pending = null; if (!keepSheet) S.sheet = false;
   applyView(); render();
 }
@@ -139,17 +139,20 @@ function swatch(color, on, sq) { return '<span class="sw' + (sq ? ' sq' : '') + 
 function itemRow(i) {
   var on = !!S.done[i.id];
   return '<div class="it' + (S.sel === i.id ? ' sel' : '') + '"><input type="checkbox" data-act="chk" data-id="' + esc(i.id) + '"' + (on ? ' checked' : '') + ' aria-label="Coletado: ' + esc(i.n) + '">' +
-    '<button data-act="fly" data-id="' + esc(i.id) + '"><span class="n' + (on ? ' done' : '') + '">' + esc(i.n) + '</span><span class="a">' + esc(i.a) + '</span></button></div>';
+    '<button data-act="fly" data-id="' + esc(i.id) + '"><span class="n' + (on ? ' done' : '') + '">' + esc(i.n) + '</span><span class="a">' + esc(i.a) + '</span>' + (i.code ? '<span class="a" style="color:#FFE08A">Senha: ' + esc(i.code) + '</span>' : '') + '</button></div>';
 }
 function stats() {
   var st = {};
-  items.forEach(function (i) { var x = st[i.s] || (st[i.s] = { n: 0, d: 0, list: [] }); x.n++; if (S.done[i.id]) x.d++; x.list.push(i); });
+  items.forEach(function (i) {
+    var x = st[i.s] || (st[i.s] = { n: 0, d: 0, list: [] }); x.n++; if (S.done[i.id]) x.d++; x.list.push(i);
+    if (i.code) { var c = st.codes || (st.codes = { n: 0, d: 0, list: [] }); c.n++; if (S.done[i.id]) c.d++; c.list.push(i); }
+  });
   return st;
 }
 function renderList() {
   var st = stats(), q = S.q.trim().toLowerCase(), h = '';
   if (q) {
-    var m = items.filter(function (i) { return (i.n + ' ' + i.a + ' ' + setById[i.s].label).toLowerCase().indexOf(q) >= 0; });
+    var m = items.filter(function (i) { return (i.n + ' ' + i.a + ' ' + setById[i.s].label + (i.code ? ' senha ' + i.code : '')).toLowerCase().indexOf(q) >= 0; });
     h += '<p class="muted" style="padding:10px 16px 4px;margin:0;font-size:12px">' + (m.length > 80 ? m.length + ' resultados · mostrando 80' : m.length + ' resultado(s)') + '</p>';
     m.slice(0, 80).forEach(function (i) { h += itemRow(i).replace('<span class="a">' + esc(i.a), '<span class="a">' + esc(setById[i.s].label + ' · ' + i.a)); });
   } else {
@@ -222,7 +225,7 @@ function renderRail() {
 function renderMarkers() {
   var h = '', count = 0;
   items.forEach(function (i) {
-    var vis = (S.shown[i.s] && (!S.hideDone || !S.done[i.id]) && (!S.focus || setById[i.s].g === S.focus)) || i.id === S.sel;
+    var vis = ((S.shown[i.s] || (S.shown.codes && i.code)) && (!S.hideDone || !S.done[i.id]) && (!S.focus || setById[i.s].g === S.focus)) || i.id === S.sel;
     if (!vis) return; count++;
     var slug = PIN[i.kind], sel = S.sel === i.id, cls = 'mk' + (S.done[i.id] ? ' done' : '') + (sel ? ' sel' : '');
     var pp = P(i), pos = 'left:' + pp.x + '%;top:' + pp.y + '%;';
@@ -252,6 +255,7 @@ function renderCard() {
   card.hidden = false;
   card.innerHTML = '<div style="display:flex;align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><span class="tag" style="background:' + s.color + '">' + esc(s.label) + '</span><h3>' + esc(i.n) + '</h3><div class="area">' + esc(i.a) + '</div></div>' +
     '<button class="x" data-c="close" aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA4B2" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+    (i.code ? '<div style="background:#2A2410;border:1px solid #6B5A1E;border-radius:10px;padding:10px 12px"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#E9C46A">Senha</div><div style="font-family:Oswald,sans-serif;font-size:24px;font-weight:600;letter-spacing:.08em;color:#FFE08A">' + esc(i.code) + '</div></div>' : '') +
     (i.d ? '<p>' + esc(i.d) + '</p>' : '') +
     '<div class="acts"><button class="main' + (on ? ' on' : '') + '" data-c="toggle">' + (on ? 'Coletado ✓' : 'Marcar coletado') + '</button><button class="sec" data-c="next">Próximo perto →</button></div>' +
     (i.custom ? '<button class="del" data-c="remove">Remover local pessoal</button>' : '');
