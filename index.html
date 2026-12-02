@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leonida Tracker</title>
+<meta name="description" content="Mapa e checklist de colecionáveis do GTA VI: cartas, pacotes, meteoritos e mais.">
+<meta name="theme-color" content="#101318">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <nav class="rail" id="rail" aria-label="Grupos"></nav>
+    <div class="panel">
+      <button class="grip" id="grip" aria-label="Abrir ou fechar a lista"><span></span></button>
+      <div class="head">
+        <div class="brand">
+          <div class="logo">VI</div>
+          <div class="brand-text">
+            <div class="title">Leonida Tracker</div>
+            <div class="prog"><div class="bar"><div id="totalBar"></div></div><span id="totalTxt">…</span></div>
+          </div>
+        </div>
+        <label class="search">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9AA4B2" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <span class="sr">Pesquisar</span>
+          <input type="search" id="q" placeholder="Pesquisar locais, cartas, bairros…" autocomplete="off">
+        </label>
+        <div class="chips">
+          <button class="chip" id="hideDone">Esconder coletados</button>
+          <button class="chip" id="clearMap">Limpar mapa</button>
+        </div>
+      </div>
+      <div class="list" id="list"><p class="muted pad">Carregando locais…</p></div>
+      <div class="foot">
+        <button class="btn pink" id="addBtn">+ Local pessoal</button>
+        <button class="btn ghost" id="resetBtn">Centralizar</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="map" id="map">
+    <div class="vp" id="vp">
+      <div class="layer" id="layer">
+        <img id="base" src="data/map.webp" alt="Mapa de Leonida" draggable="false">
+        <div id="tiles"></div>
+        <div id="markers"></div>
+        <span id="pending" class="pending" hidden></span>
+      </div>
+    </div>
+    <div class="zoom">
+      <button id="zin" aria-label="Aumentar zoom">+</button>
+      <button id="zout" aria-label="Diminuir zoom">−</button>
+    </div>
+    <div class="topbar"><div class="pill" id="pins">0 no mapa</div></div>
+    <div class="hint" id="addHint" hidden>Toque no ponto exato do mapa</div>
+    <div class="card" id="card" hidden></div>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
