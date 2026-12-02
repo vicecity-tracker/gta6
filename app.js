@@ -4,8 +4,8 @@
 
 var KEY = 'leonida-tracker-v3';
 var CROP = { x: 185, y: 195, w: 440, h: 600 };
-var AR = 3520 / 4800;
-var MAXZ = 30;
+var MAPS = { exact: { ar: 3520 / 4800, bg: '#03588C', img: 'data/map.webp', maxZ: 30, flyZ: 9 }, fan: { ar: 1414 / 2000, bg: '#2AAFD3', img: 'data/map-ilustrado.webp', maxZ: 7, flyZ: 3.2 } };
+function M() { return MAPS[S.map]; }
 
 var GROUPS = [
   { id: 'colec', label: 'Colecionáveis', color: '#FFD166', icon: 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6' },
@@ -35,7 +35,7 @@ var TILESET = {};
 Object.keys(TILES).forEach(function (f) { TILES[f].split(',').forEach(function (k) { TILESET[f + '_' + k] = 1; }); });
 
 // ---------- state ----------
-var S = { done: {}, custom: [], shown: {}, openTop: null, openCard: null, sel: null, focus: null, q: '', hideDone: false, addMode: false, pending: null, sheet: false };
+var S = { done: {}, custom: [], shown: {}, openTop: null, openCard: null, sel: null, focus: null, q: '', hideDone: false, addMode: false, pending: null, sheet: false, map: 'exact' };
 var V = { z: 1, tx: 0, ty: 0 };
 var rows = [], items = [], byId = {}, sets = [], setById = {};
 
@@ -58,10 +58,10 @@ function build() {
     } else { var s2 = { id: k[0], kind: k[0], g: k[1], label: k[2], color: k[3] }; sets.push(s2); setById[s2.id] = s2; }
   });
   items = rows.map(function (r) {
-    return { id: r[0], kind: r[1], x: r[2], y: r[3], n: r[4], a: r[6] || 'Leonida', d: r[7] || '', s: r[1] === 'card' ? 'card:' + (r[5] || 'Collectible card') : r[1] };
+    return { id: r[0], kind: r[1], ex: r[2], ey: r[3], fx: r[8], fy: r[9], n: r[4], a: r[6] || 'Leonida', d: r[7] || '', s: r[1] === 'card' ? 'card:' + (r[5] || 'Collectible card') : r[1] };
   }).filter(function (i) { return setById[i.s]; });
-  S.custom.filter(function (c) { return !c.m || c.m === 'exact'; }).forEach(function (c) {
-    items.push({ id: c.id, kind: 'mine', x: c.x, y: c.y, n: c.n, a: 'Local pessoal', d: c.d || '', s: 'mine', custom: true });
+  S.custom.filter(function (c) { return (c.m || 'exact') === S.map; }).forEach(function (c) {
+    items.push({ id: c.id, kind: 'mine', ex: c.x, ey: c.y, fx: c.x, fy: c.y, n: c.n, a: 'Local pessoal', d: c.d || '', s: 'mine', custom: true });
   });
   byId = {}; items.forEach(function (i) { byId[i.id] = i; });
 }
@@ -69,6 +69,13 @@ function build() {
 // ---------- view ----------
 var vp = $('vp'), layer = $('layer');
 function vh() { return vp.clientHeight; }
+function P(i) { return S.map === 'fan' ? { x: i.fx, y: i.fy } : { x: i.ex, y: i.ey }; }
+function setMap(m) {
+  if (m === S.map) return;
+  S.map = m; V = { z: 1, tx: 0, ty: 0 }; S.pending = null;
+  $('base').src = M().img; layer.style.aspectRatio = String(M().ar); vp.style.background = M().bg;
+  build(); if (S.sel && !byId[S.sel]) S.sel = null; applyView(); render();
+}
 function applyView() {
   var inv = (1 / V.z) * (V.z >= 2.5 ? 1 : (V.z >= 1.5 ? 0.72 : 0.55));
   layer.style.transform = 'translate(-50%,0) translate(' + V.tx + 'px,' + V.ty + 'px) scale(' + V.z + ')';
@@ -76,7 +83,7 @@ function applyView() {
   scheduleTiles();
 }
 function zoomAt(f, cx, cy) {
-  var z = Math.min(MAXZ, Math.max(0.8, V.z * f)), k = z / V.z;
+  var z = Math.min(M().maxZ, Math.max(0.8, V.z * f)), k = z / V.z;
   // keep point (cx,cy) in viewport fixed; layer centre is at (vw/2+tx, vh/2+ty)
   var ox = vp.clientWidth / 2 + V.tx, oy = vh() / 2 + V.ty;
   if (cx == null) { cx = vp.clientWidth / 2; cy = vh() / 2; }
@@ -84,8 +91,8 @@ function zoomAt(f, cx, cy) {
   applyView();
 }
 function fly(i, keepSheet) {
-  var H = vh(), lw = H * AR, z = Math.min(MAXZ, Math.max(9, V.z));
-  V.z = z; V.tx = -((i.x - 50) / 100) * lw * z; V.ty = -((i.y - 50) / 100) * H * z;
+  var H = vh(), lw = H * M().ar, z = Math.min(M().maxZ, Math.max(M().flyZ, V.z)), p = P(i);
+  V.z = z; V.tx = -((p.x - 50) / 100) * lw * z; V.ty = -((p.y - 50) / 100) * H * z;
   if (!S.shown[i.s]) S.shown[i.s] = true;
   S.sel = i.id; S.pending = null; if (!keepSheet) S.sheet = false;
   applyView(); render();
@@ -96,9 +103,9 @@ function scheduleTiles() { if (!tileRaf) tileRaf = requestAnimationFrame(functio
 var tileEls = {};
 function renderTiles() {
   var H = vh(), W = vp.clientWidth, ppu = H * V.z / CROP.h;
-  var lvl = ppu > 18 ? 3 : (ppu > 9 ? 2 : 0), want = {};
+  var lvl = S.map !== 'exact' ? 0 : (ppu > 18 ? 3 : (ppu > 9 ? 2 : 0)), want = {};
   if (lvl) {
-    var size = lvl === 3 ? 32 : 64, lw = H * AR * V.z, lh = H * V.z;
+    var size = lvl === 3 ? 32 : 64, lw = H * M().ar * V.z, lh = H * V.z;
     var lx = W / 2 + V.tx - lw / 2, ly = H / 2 + V.ty - lh / 2;
     var u0 = CROP.x - lx / lw * CROP.w, u1 = CROP.x + (W - lx) / lw * CROP.w;
     var v0 = CROP.y - ly / lh * CROP.h, v1 = CROP.y + (H - ly) / lh * CROP.h;
@@ -191,7 +198,7 @@ function renderMarkers() {
     var vis = (S.shown[i.s] && (!S.hideDone || !S.done[i.id]) && (!S.focus || setById[i.s].g === S.focus)) || i.id === S.sel;
     if (!vis) return; count++;
     var slug = PIN[i.kind], sel = S.sel === i.id, cls = 'mk' + (S.done[i.id] ? ' done' : '') + (sel ? ' sel' : '');
-    var pos = 'left:' + i.x + '%;top:' + i.y + '%;';
+    var pp = P(i), pos = 'left:' + pp.x + '%;top:' + pp.y + '%;';
     if (slug) {
       var w = sel ? 36 : 26;
       h += '<button class="' + cls + '" data-id="' + esc(i.id) + '" title="' + esc(i.n) + '" aria-label="' + esc(i.n) + '" style="' + pos + 'width:' + w + 'px;height:' + Math.round(w * 64 / 56) + 'px"><img src="pins/' + slug + '.webp" alt=""></button>';
@@ -202,6 +209,7 @@ function renderMarkers() {
   });
   $('markers').innerHTML = h;
   $('pins').textContent = count + ' no mapa';
+  $('mapFan').classList.toggle('on', S.map === 'fan'); $('mapExact').classList.toggle('on', S.map === 'exact');
 }
 function renderCard() {
   var card = $('card'), p = S.pending;
@@ -219,6 +227,7 @@ function renderCard() {
   card.innerHTML = '<div style="display:flex;align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><span class="tag" style="background:' + s.color + '">' + esc(s.label) + '</span><h3>' + esc(i.n) + '</h3><div class="area">' + esc(i.a) + '</div></div>' +
     '<button class="x" data-c="close" aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA4B2" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
     (i.d ? '<p>' + esc(i.d) + '</p>' : '') +
+    (S.map === 'fan' && !i.custom ? '<button class="del" style="color:#FFD166;text-decoration:underline;align-self:flex-start;padding:0" data-c="exact">Posição aproximada · ver no mapa preciso</button>' : '') +
     '<div class="acts"><button class="main' + (on ? ' on' : '') + '" data-c="toggle">' + (on ? 'Coletado ✓' : 'Marcar coletado') + '</button><button class="sec" data-c="next">Próximo perto →</button></div>' +
     (i.custom ? '<button class="del" data-c="remove">Remover local pessoal</button>' : '');
 }
@@ -243,7 +252,7 @@ function nearest(i) {
   var best = null, bd = 1e9;
   items.forEach(function (o) {
     if (o.s !== i.s || o.id === i.id || S.done[o.id]) return;
-    var dx = (o.x - i.x) * AR, dy = o.y - i.y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = o; }
+    var a = P(i), b = P(o), dx = (b.x - a.x) * M().ar, dy = b.y - a.y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = o; }
   });
   return best;
 }
@@ -274,6 +283,8 @@ $('hideDone').addEventListener('click', function () { S.hideDone = !S.hideDone; 
 $('clearMap').addEventListener('click', function () { S.shown = {}; S.sel = null; S.openTop = null; S.openCard = null; render(); });
 $('addBtn').addEventListener('click', function () { S.addMode = !S.addMode; S.pending = null; S.sel = null; S.sheet = false; render(); });
 $('resetBtn').addEventListener('click', function () { V = { z: 1, tx: 0, ty: 0 }; S.sel = null; applyView(); render(); });
+$('mapFan').addEventListener('click', function () { setMap('fan'); });
+$('mapExact').addEventListener('click', function () { setMap('exact'); });
 $('zin').addEventListener('click', function () { zoomAt(1.5); });
 $('zout').addEventListener('click', function () { zoomAt(1 / 1.5); });
 $('markers').addEventListener('click', function (e) {
@@ -284,11 +295,12 @@ $('card').addEventListener('click', function (e) {
   var b = e.target.closest('[data-c]'); if (!b) return; var c = b.dataset.c, i = byId[S.sel];
   if (c === 'close') { S.sel = null; render(); }
   else if (c === 'toggle' && i) toggleDone(i.id);
+  else if (c === 'exact' && i) { var keep = i; setMap('exact'); fly(byId[keep.id] || keep, true); }
   else if (c === 'next' && i) { var o = nearest(i); if (o) fly(o, true); }
   else if (c === 'remove' && i) { S.custom = S.custom.filter(function (x) { return x.id !== i.id; }); S.sel = null; save(); build(); render(); }
   else if (c === 'cancel') { S.pending = null; render(); }
   else if (c === 'save' && S.pending) {
-    var cu = { id: 'u' + Date.now(), m: 'exact', n: ($('nName').value || '').trim() || 'Local sem nome', d: ($('nNote').value || '').trim(), x: S.pending.x, y: S.pending.y };
+    var cu = { id: 'u' + Date.now(), m: S.map, n: ($('nName').value || '').trim() || 'Local sem nome', d: ($('nNote').value || '').trim(), x: S.pending.x, y: S.pending.y };
     S.custom.push(cu); S.pending = null; S.addMode = false; S.shown.mine = true; S.sel = cu.id; save(); build(); render();
   }
 });

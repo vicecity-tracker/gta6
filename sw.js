@@ -1,5 +1,5 @@
 // Cache simples pra funcionar offline depois da primeira visita.
-var CACHE = 'leonida-v1';
+var CACHE = 'leonida-v2';
 var CORE = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'data/locations.json', 'data/map.webp', 'icons/icon-192.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
@@ -9,7 +9,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  var isStatic = /\/(tiles|pins|icons)\//.test(u.pathname) || /map\.webp$/.test(u.pathname);
+  var isStatic = /\/(tiles|pins|icons)\//.test(u.pathname) || /map(-ilustrado)?\.webp$/.test(u.pathname);
   if (isStatic) {
     // imagens: cache primeiro
     e.respondWith(caches.match(e.request).then(function (hit) {

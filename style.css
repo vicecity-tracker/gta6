@@ -77,6 +77,9 @@ a{color:var(--gold)}
 .zoom{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px;z-index:5}
 .zoom button{width:44px;height:44px;border-radius:8px;background:var(--panel);border:1px solid var(--line2);font-size:22px;cursor:pointer}
 .topbar{position:absolute;top:12px;left:12px;right:70px;display:flex;gap:6px;z-index:5}
+.seg{display:flex;background:rgba(16,19,24,.9);border:1px solid var(--line2);border-radius:99px;padding:3px}
+.seg button{min-height:32px;padding:0 14px;border-radius:99px;border:0;font-size:12px;font-weight:600;cursor:pointer;background:transparent;color:#C5CCD6}
+.seg button.on{background:var(--gold);color:var(--bg)}
 .pill{background:rgba(16,19,24,.9);color:#C5CCD6;font-size:12px;padding:0 12px;border-radius:99px;display:flex;align-items:center;min-height:38px}
 .hint{position:absolute;top:60px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--bg);font-size:13px;font-weight:600;padding:10px 16px;border-radius:99px;z-index:5;white-space:nowrap}
 .card{position:absolute;left:16px;bottom:16px;width:330px;max-width:calc(100% - 32px);z-index:6;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}

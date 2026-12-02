@@ -13,3 +13,5 @@ Locais, mapa e ícones: [Open GTA 6 Map](https://github.com/fbritoferreira/gta6)
 Alterações: mapa recortado e juntado em menos arquivos, categorias traduzidas pro português, descrições encurtadas.
 
 Projeto de fã, sem fins comerciais e sem ligação com a Rockstar Games ou a Take-Two. Grand Theft Auto e seus nomes pertencem aos respectivos donos.
+
+O mapa "Ilustrado" é uma imagem enviada pelo dono do projeto, de autoria desconhecida, e as posições nele são aproximadas. Se você é o autor e quer que ela seja removida ou creditada, abra uma issue.
