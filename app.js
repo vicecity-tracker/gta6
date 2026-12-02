@@ -345,7 +345,7 @@ window.addEventListener('resize', scheduleTiles);
 load();
 fetch('data/locations.json').then(function (r) { return r.json(); }).then(function (data) {
   rows = data; build();
-  sets.forEach(function (s) { if (s.kind === 'card' || s.kind === 'mine') S.shown[s.id] = true; });
+  S.shown.mine = true;
   applyView(); render();
 }).catch(function () { $('list').innerHTML = '<p class="pad muted">Não consegui carregar os locais. Recarregue a página.</p>'; });
 applyView();
